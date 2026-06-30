@@ -1,0 +1,47 @@
+#define PH_PIN A0
+#define BUZZER_PIN 8
+#define LED_PIN 9
+
+float voltage;
+float pHValue;
+float offset = 2.6;   // CHANGE THIS based on your reading
+
+void setup() {
+  Serial.begin(9600);
+
+  pinMode(BUZZER_PIN, OUTPUT);
+  pinMode(LED_PIN, OUTPUT);
+}
+
+void loop() {
+  int sensorValue = analogRead(PH_PIN);
+
+  voltage = sensorValue * (5.0 / 1023.0);
+
+  // pH calculation WITH calibration offset
+  pHValue = (3.5 * voltage) + offset;
+
+  Serial.print("Voltage: ");
+  Serial.print(voltage);
+  Serial.print(" V | pH Value: ");
+  Serial.println(pHValue);
+
+  if (pHValue < 6.5) {
+    Serial.println("Status: NOT DRINKABLE (ACIDIC)");
+    digitalWrite(BUZZER_PIN, HIGH);
+    digitalWrite(LED_PIN, LOW);
+  }
+  else if (pHValue > 8.5) {
+    Serial.println("Status: NOT DRINKABLE (BASIC)");
+    digitalWrite(BUZZER_PIN, HIGH);
+    digitalWrite(LED_PIN, LOW);
+  }
+  else {
+    Serial.println("Status: DRINKABLE");
+    digitalWrite(BUZZER_PIN, LOW);
+    digitalWrite(LED_PIN, HIGH);
+  }
+
+  Serial.println("-------------------------");
+  delay(2000);
+}
